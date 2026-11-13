@@ -6,6 +6,7 @@ import { TopBar } from '../../src/components/TopBar';
 import { colors } from '../../src/lib/theme';
 
 const OPCOES = [
+  { label: 'Relatórios de Ocorrências', descricao: 'Gerar PDF por turma ou aluno', icon: 'document-text-outline' as const, href: '/relatorios' as const },
   {
     label: 'Cadastrar Usuário',
     descricao: 'Criar login de professor ou responsável',

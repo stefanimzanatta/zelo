@@ -95,6 +95,7 @@ export default function TurmasScreen() {
         <Ionicons name="add" size={20} color="#fff" />
         <Text style={styles.fabTexto}>Nova Ocorrência</Text>
       </TouchableOpacity>
+      <TouchableOpacity style={styles.relatorio} onPress={() => router.push('/relatorios')}><Ionicons name="document-text-outline" size={18} color={colors.primary} /><Text style={styles.relatorioTexto}>Relatórios em PDF</Text></TouchableOpacity>
     </Screen>
   );
 }
@@ -139,4 +140,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   fabTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  relatorio: { position: 'absolute', bottom: 78, left: 16, right: 16, paddingVertical: 10, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  relatorioTexto: { color: colors.primary, fontWeight: '600', fontSize: 13 },
 });

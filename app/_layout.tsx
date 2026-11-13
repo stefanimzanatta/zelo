@@ -10,6 +10,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="login" />
+        <Stack.Screen name="relatorios" />
         <Stack.Screen name="professor/turmas" />
         <Stack.Screen name="professor/turma-detalhes" />
         <Stack.Screen name="professor/registro" />
