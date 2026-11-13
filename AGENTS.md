@@ -54,6 +54,86 @@ componentes quando houver repetição ou quando isso tornar a tela claramente
 mais legível. Não transforme um componente simples em uma abstração genérica
 prematura.
 
+## Princípios arquiteturais
+
+- **O banco é a autoridade de segurança.** A role em memória serve para
+  navegação e experiência; autorização, integridade e isolamento de dados
+  devem ser garantidos por RLS, constraints, funções SQL ou Edge Functions.
+- **Fluxo por perfil.** Professor, coordenação e responsável têm áreas e
+  responsabilidades distintas. Preserve os redirecionamentos e não misture
+  regras de um perfil em telas de outro sem justificativa clara.
+- **Composição antes de abstração.** As telas compõem fluxo, estado local e
+  componentes de apresentação. Extraia apenas padrões reais e repetidos.
+- **Fonte única para conceitos do domínio.** Tipos compartilhados ficam em
+  `src/lib/types.ts`, tema em `src/lib/theme.ts` e sessão em
+  `src/contexts/AuthContext.tsx`.
+- **Consistência de dados no servidor.** Quando uma operação envolver várias
+  entidades, notificações ou efeitos que não podem ser perdidos, prefira
+  trigger, função SQL ou Edge Function a uma sequência frágil de chamadas no
+  cliente.
+- **Experiência previsível.** Toda operação assíncrona deve representar
+  carregamento, vazio, erro, sucesso e submissão em andamento quando aplicável.
+
+## Padrões do projeto
+
+### Rotas e telas
+
+- O caminho do arquivo em `app/` é uma API pública de navegação; trate
+  renomeações como mudanças de contrato.
+- `app/_layout.tsx` registra as rotas e fornece `AuthProvider`; mantenha o
+  header nativo desativado quando a tela usar `TopBar`.
+- Use `router`, `Link` e parâmetros do Expo Router conforme os padrões já
+  existentes. Ao criar uma rota protegida, trate carregamento, sessão ausente,
+  perfil ausente e role inválida.
+- Telas devem coordenar busca, mutação e composição visual. Componentes em
+  `src/components/` devem permanecer focados em apresentação e interação
+  reutilizável, sem conhecer regras de autorização do banco.
+
+### Autenticação
+
+- Use `useAuth()` para obter `session`, `profile`, `loading`, `signIn` e
+  `signOut`; não replique listeners ou consultas de perfil nas telas.
+- O `AuthProvider` deve limpar listeners ao desmontar e manter o perfil
+  sincronizado com a sessão atual.
+- Após login, redirecione conforme `profile.role`; não use a role como
+  substituta das policies RLS.
+
+### Acesso a dados
+
+- Use o cliente único de `src/lib/supabase.ts` e selecione somente as colunas
+  necessárias.
+- Em toda consulta ou mutação, examine `data` e `error`; uma resposta vazia
+  não deve ser considerada sucesso sem uma decisão explícita.
+- Para listas, carregue dados em `useEffect` com dependências corretas,
+  controle desmontagem/concorrência e use `FlatList` quando o volume puder
+  crescer.
+- Para alterações de schema, mantenha SQL versionável em `supabase/`, revise a
+  ordem de aplicação e sincronize tipos e documentação.
+
+### RLS e papéis
+
+- Ao alterar uma tabela, revise as policies de `SELECT`, `INSERT`, `UPDATE` e
+  `DELETE` para os três papéis relevantes.
+- Funções auxiliares usadas por RLS devem continuar restritas ao usuário
+  autenticado, usar `SECURITY DEFINER` somente quando necessário e definir
+  `search_path` de forma segura.
+- Não crie uma policy ampla para corrigir erro de interface. Investigue a
+  operação, o papel efetivo e a relação entre as entidades.
+- Operações automáticas, como criação de notificações após uma ocorrência,
+  devem permanecer no backend/banco quando a regra não puder depender do
+  cliente.
+
+### UI e estilo
+
+- Use `Screen`, `TopBar`, `BottomNav` e os componentes visuais existentes antes
+  de criar equivalentes.
+- Use `StyleSheet.create` e tokens do tema; preserve a linguagem visual e os
+  textos em português.
+- Botões de mutação devem ser desabilitados durante submissão, impedir duplo
+  envio e comunicar o resultado sem expor detalhes internos.
+- Ações destrutivas devem exigir confirmação e refletir o estado real após a
+  operação, inclusive quando o backend recusar por RLS.
+
 ## Boas práticas de React Native e Expo
 
 - Use componentes nativos e APIs do Expo compatíveis com a versão já instalada;
