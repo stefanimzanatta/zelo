@@ -2,6 +2,9 @@
   "expo": {
     "name": "Zelo",
     "slug": "zelo",
+    "android": {
+      "package": "com.zelo.app"
+    },
     "scheme": "zelo",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -14,6 +17,14 @@
     "plugins": [
       "expo-router",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "829682e7-3fff-4fd3-90ae-0712694dc109"
+      }
+    }
   }
 }

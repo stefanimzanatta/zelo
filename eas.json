@@ -1,0 +1,10 @@
+{
+  "build": {
+    "compartilhamento": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}

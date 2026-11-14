@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Print from 'expo-print';
@@ -39,7 +39,7 @@ export default function RelatoriosScreen() {
     try {
       // No web, imprimimos um documento separado para não capturar a tela
       // atual do aplicativo.
-      if (typeof window !== 'undefined') {
+      if (Platform.OS === 'web') {
         const janela = window.open('', '_blank', 'width=900,height=700');
         if (!janela) {
           avisar('Não foi possível abrir a impressão', 'Permita pop-ups para gerar o relatório.');
