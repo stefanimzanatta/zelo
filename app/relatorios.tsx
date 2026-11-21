@@ -4,6 +4,7 @@ import { Picker } from '@react-native-picker/picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system';
 import { supabase } from '../src/lib/supabase';
 import { useAuth } from '../src/contexts/AuthContext';
 import { avisar } from '../src/lib/alert';
@@ -62,7 +63,15 @@ export default function RelatoriosScreen() {
         if (!arquivo?.uri) {
           avisar('Não foi possível criar o PDF', 'O dispositivo não retornou o arquivo gerado.');
         } else if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(arquivo.uri, { mimeType: 'application/pdf', dialogTitle: 'Compartilhar relatório PDF' });
+          const nomeArquivo = `relatorio-ocorrencias-${filtro}-${(nomeFiltro ?? 'selecionado')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9]+/g, '-')
+            .replace(/^-|-$/g, '')
+            .toLowerCase()}.pdf`;
+          const uriNomeado = FileSystem.cacheDirectory ? `${FileSystem.cacheDirectory}${nomeArquivo}` : arquivo.uri;
+          if (uriNomeado !== arquivo.uri) await FileSystem.copyAsync({ from: arquivo.uri, to: uriNomeado });
+          await Sharing.shareAsync(uriNomeado, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'Compartilhar relatório PDF' });
         } else {
           avisar('PDF gerado', `Arquivo criado em ${arquivo.uri}`);
         }
